@@ -17,6 +17,9 @@ PlasmoidItem {
     readonly property int desktopCount: desktopInfo.desktopIds.length
     readonly property int layoutRows: Math.max(1, desktopInfo.desktopLayoutRows)
     readonly property int layoutColumns: Math.max(1, Math.ceil(desktopCount / layoutRows))
+    readonly property int cornerRadius: Plasmoid.configuration.cornerRadius ?? 3
+    readonly property int borderWidth: Plasmoid.configuration.borderWidth ?? 1
+    readonly property string display: Plasmoid.configuration.display || "text"
     property int hoveredIndex: -1
 
     preferredRepresentation: compactRepresentation
@@ -61,20 +64,33 @@ PlasmoidItem {
                     id: cell
 
                     required property int index
-                    readonly property bool isCurrent: desktopInfo.desktopIds[index] === desktopInfo.currentDesktop
+                    readonly property string desktopId: desktopInfo.desktopIds[index]
+                    readonly property bool isCurrent: desktopId === desktopInfo.currentDesktop
                     readonly property bool isHovered: root.hoveredIndex === index
 
                     width: representation.cellWidth
                     height: representation.cellHeight
-                    radius: 3
+                    radius: root.cornerRadius
                     color: isCurrent ? Kirigami.Theme.highlightColor : Kirigami.Theme.backgroundColor
-                    border.width: 1
+                    border.width: root.borderWidth
                     border.color: isHovered ? Kirigami.Theme.highlightColor : Kirigami.Theme.disabledTextColor
+
+                    TaskManager.TasksModel {
+                        id: minimizedTasks
+                        virtualDesktop: cell.desktopId
+                        filterByVirtualDesktop: true
+                        filterNotMinimized: true
+                        groupMode: TaskManager.TasksModel.GroupApplications
+                        sortMode: TaskManager.TasksModel.SortLastActivated
+                    }
 
                     Text {
                         anchors.fill: parent
-                        anchors.margins: 2
-                        text: desktopInfo.desktopNames[cell.index] || String(cell.index + 1)
+                        anchors.margins: 2 + root.borderWidth
+                        visible: root.display !== "icons"
+                        text: root.display === "number"
+                            ? String(cell.index + 1)
+                            : (desktopInfo.desktopNames[cell.index] || String(cell.index + 1))
                         color: cell.isCurrent ? Kirigami.Theme.highlightedTextColor : Kirigami.Theme.textColor
                         font: Kirigami.Theme.smallFont
                         elide: Text.ElideRight
@@ -82,10 +98,28 @@ PlasmoidItem {
                         verticalAlignment: Text.AlignVCenter
                     }
 
+                    Flow {
+                        anchors.fill: parent
+                        anchors.margins: 2 + root.borderWidth
+                        spacing: 2
+                        visible: root.display === "icons"
+
+                        Repeater {
+                            model: minimizedTasks
+
+                            Kirigami.Icon {
+                                readonly property int iconSize: Math.max(8, Math.min(Kirigami.Units.iconSizes.small, cell.height - 4 - 2 * root.borderWidth, cell.width - 4 - 2 * root.borderWidth))
+                                width: iconSize
+                                height: iconSize
+                                source: model.decoration
+                            }
+                        }
+                    }
+
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: root.switchToDesktop(desktopInfo.desktopIds[cell.index])
+                        onClicked: root.switchToDesktop(cell.desktopId)
                         onEntered: root.hoveredIndex = cell.index
                         onExited: {
                             if (root.hoveredIndex === cell.index) {
