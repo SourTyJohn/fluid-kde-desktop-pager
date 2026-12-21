@@ -5,7 +5,7 @@ Minimal KDE Plasma 6 pager widget: one cell per virtual desktop, the current des
 ## Features
 
 - Grid layout matching the KDE virtual desktop layout
-- Content per cell is configurable: minimized window icons, desktop number, or desktop name
+- Content per cell is configurable: window icons, desktop number, or desktop name
 - Configurable corner radius and border width
 
 ## Requirements
@@ -36,12 +36,7 @@ Add the project as a flake input and import `nixosModules.default`:
       modules = [
         pager.nixosModules.default
         ({ ... }: {
-          programs.plasmaPager = {
-            enable = true;
-            cornerRadius = 6;
-            borderWidth = 2;
-            display = "icons";
-          };
+          programs.plasmaPager.enable = true;
         })
         ./configuration.nix
       ];
@@ -71,12 +66,7 @@ Add the project as a flake input and import `nixosModules.default`:
       modules = [
         pager.homeManagerModules.default
         ({ ... }: {
-          programs.plasmaPager = {
-            enable = true;
-            cornerRadius = 6;
-            borderWidth = 2;
-            display = "number";
-          };
+          programs.plasmaPager.enable = true;
         })
         ./home.nix
       ];
@@ -92,9 +82,6 @@ Run `home-manager switch` and re-login (or restart `plasmashell`), then add the 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `programs.plasmaPager.enable` | bool | `false` | Install the widget |
-| `programs.plasmaPager.cornerRadius` | unsigned int | `3` | Cell corner radius in pixels (`0` = square corners) |
-| `programs.plasmaPager.borderWidth` | unsigned int | `1` | Cell border width in pixels (`0` = no border) |
-| `programs.plasmaPager.display` | `"icons"` \| `"number"` \| `"text"` | `"text"` | What to show in each cell: minimized window icons, desktop number, or desktop name |
 
 ### Manual installation (outside Nix)
 
@@ -106,6 +93,23 @@ kpackagetool6 --type Plasma/Applet --upgrade .
 
 ## Customizing visuals
 
-The NixOS and Home Manager options set the widget's defaults at build time, so they apply as soon as the widget is added.
+Visuals are set in Plasma's applet configuration, for example with plasma-manager:
 
-Visuals can also be changed at runtime: right-click the widget in a panel or desktop and open **Configure Pager… → Appearance**. Changes made there are stored in Plasma's own applet configuration and take precedence over the declared defaults. To fall back to the declared defaults, reset the values in that dialog (or remove and re-add the widget).
+```nix
+programs.plasma.panels = [
+  {
+    widgets = [
+      {
+        name = "org.custom.pager";
+        config.Appearance = {
+          cornerRadius = 6;
+          borderWidth = 1;
+          display = "icons"; # "icons", "number", or "text"
+        };
+      }
+    ];
+  }
+];
+```
+
+They can also be changed at runtime: right-click the widget in a panel or desktop and open **Configure Pager… → Appearance**.

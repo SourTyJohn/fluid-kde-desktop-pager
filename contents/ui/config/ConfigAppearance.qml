@@ -39,7 +39,7 @@ KCM.SimpleKCM {
             textRole: "text"
             valueRole: "value"
             model: [
-                { value: "icons", text: i18n("Minimized window icons") },
+                { value: "icons", text: i18n("Window icons") },
                 { value: "number", text: i18n("Desktop number") },
                 { value: "text", text: i18n("Desktop name") }
             ]
