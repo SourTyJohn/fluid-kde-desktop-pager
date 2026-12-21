@@ -19,10 +19,19 @@ PlasmoidItem {
     readonly property int desktopCount: desktopInfo.desktopIds.length
     readonly property int layoutRows: Math.max(1, desktopInfo.desktopLayoutRows)
     readonly property int layoutColumns: Math.max(1, Math.ceil(desktopCount / layoutRows))
+    readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    readonly property real aspectRatio: (layoutColumns / layoutRows) * (16 / 9)
     readonly property int cornerRadius: Plasmoid.configuration.cornerRadius ?? 3
     readonly property int borderWidth: Plasmoid.configuration.borderWidth ?? 1
     readonly property string display: Plasmoid.configuration.display || "text"
     property int hoveredIndex: -1
+
+    Layout.fillWidth: vertical
+    Layout.fillHeight: !vertical
+    Layout.minimumWidth: vertical ? 1 : Math.floor(height * aspectRatio)
+    Layout.maximumWidth: vertical ? Infinity : Math.floor(height * aspectRatio)
+    Layout.minimumHeight: vertical ? Math.floor(width / aspectRatio) : 1
+    Layout.maximumHeight: vertical ? Math.floor(width / aspectRatio) : Infinity
 
     preferredRepresentation: compactRepresentation
 
@@ -49,18 +58,9 @@ PlasmoidItem {
     compactRepresentation: Item {
         id: representation
 
-        readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
-        readonly property real aspectRatio: (root.layoutColumns / root.layoutRows) * (16 / 9)
         readonly property real spacing: Kirigami.Units.smallSpacing
         readonly property real cellWidth: Math.max(1, Math.floor((width - spacing * (root.layoutColumns - 1)) / root.layoutColumns))
         readonly property real cellHeight: Math.max(1, Math.floor((height - spacing * (root.layoutRows - 1)) / root.layoutRows))
-
-        Layout.fillWidth: vertical
-        Layout.fillHeight: !vertical
-        Layout.minimumWidth: vertical ? 1 : Math.floor(height * aspectRatio)
-        Layout.maximumWidth: vertical ? Infinity : Math.floor(height * aspectRatio)
-        Layout.minimumHeight: vertical ? Math.floor(width / aspectRatio) : 1
-        Layout.maximumHeight: vertical ? Math.floor(width / aspectRatio) : Infinity
 
         Grid {
             anchors.fill: parent
@@ -87,10 +87,9 @@ PlasmoidItem {
                     border.color: isHovered ? Kirigami.Theme.highlightColor : Kirigami.Theme.disabledTextColor
 
                     TaskManager.TasksModel {
-                        id: minimizedTasks
+                        id: desktopTasks
                         virtualDesktop: cell.desktopId
                         filterByVirtualDesktop: true
-                        filterNotMinimized: true
                         groupMode: TaskManager.TasksModel.GroupApplications
                         sortMode: TaskManager.TasksModel.SortLastActivated
                     }
@@ -116,7 +115,7 @@ PlasmoidItem {
                         visible: root.display === "icons"
 
                         Repeater {
-                            model: minimizedTasks
+                            model: desktopTasks
 
                             Kirigami.Icon {
                                 readonly property int iconSize: Math.max(8, Math.min(Kirigami.Units.iconSizes.small, cell.height - 4 - 2 * root.borderWidth, cell.width - 4 - 2 * root.borderWidth))
