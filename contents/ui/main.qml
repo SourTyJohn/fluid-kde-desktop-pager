@@ -5,8 +5,10 @@
 */
 
 import QtQuick
+import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.workspace.dbus as DBus
 import org.kde.taskmanager as TaskManager
@@ -47,9 +49,18 @@ PlasmoidItem {
     compactRepresentation: Item {
         id: representation
 
+        readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+        readonly property real aspectRatio: (root.layoutColumns / root.layoutRows) * (16 / 9)
         readonly property real spacing: Kirigami.Units.smallSpacing
         readonly property real cellWidth: Math.max(1, Math.floor((width - spacing * (root.layoutColumns - 1)) / root.layoutColumns))
         readonly property real cellHeight: Math.max(1, Math.floor((height - spacing * (root.layoutRows - 1)) / root.layoutRows))
+
+        Layout.fillWidth: vertical
+        Layout.fillHeight: !vertical
+        Layout.minimumWidth: vertical ? 1 : Math.floor(height * aspectRatio)
+        Layout.maximumWidth: vertical ? Infinity : Math.floor(height * aspectRatio)
+        Layout.minimumHeight: vertical ? Math.floor(width / aspectRatio) : 1
+        Layout.maximumHeight: vertical ? Math.floor(width / aspectRatio) : Infinity
 
         Grid {
             anchors.fill: parent
