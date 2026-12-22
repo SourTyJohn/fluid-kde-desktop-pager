@@ -267,8 +267,9 @@ PlasmoidItem {
                     readonly property bool isCurrent: desktopId === root.currentDesktopId
 
                     readonly property int contentMargin: 2 + root.borderWidth
-                    width: pagerLayout.widthForContent(iconRow.visible ? iconRow.implicitWidth
-                        : desktopLabel.visible ? desktopLabel.implicitWidth : 0, contentMargin)
+                    width: iconRow.visible
+                        ? pagerLayout.widthForContent(iconRow.implicitWidth, contentMargin, iconRow.slotWidth)
+                        : pagerLayout.widthForContent(desktopLabel.visible ? desktopLabel.implicitWidth : 0, contentMargin, 0)
                     height: pagerLayout.cellHeight
                     opacity: windowRepeater.dimmed ? 0.5 : 1
                     mainText: desktopName

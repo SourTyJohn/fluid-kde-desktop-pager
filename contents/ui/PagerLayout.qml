@@ -18,10 +18,13 @@ QtObject {
     readonly property int cellHeight: vertical ? cellLength : cellThickness
     readonly property int length: along * cellLength + (along - 1) * spacing
 
-    function widthForContent(contentWidth: real, margin: int): int {
+    function widthForContent(contentWidth: real, margin: int, iconSlotWidth: real): int {
         // A vertical panel fixes the available width.
-        return dynamicWidth && !vertical && contentWidth > 0
-            ? Math.max(cellWidth, Math.ceil(contentWidth) + 2 * margin)
-            : cellWidth;
+        if (!dynamicWidth || vertical || contentWidth <= 0) {
+            return cellWidth;
+        }
+        // Keep the space around the first icon as the row grows.
+        const padding = iconSlotWidth > 0 ? Math.max(2 * margin, cellWidth - iconSlotWidth) : 2 * margin;
+        return Math.max(cellWidth, Math.ceil(contentWidth + padding));
     }
 }

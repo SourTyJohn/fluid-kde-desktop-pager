@@ -26,7 +26,7 @@ TestCase {
         width: Math.max(pager.length, implicitWidth)
 
         Item {
-            width: pager.widthForContent(row.implicitWidth, 3)
+            width: pager.widthForContent(row.implicitWidth, 3, row.slotWidth)
             height: pager.cellHeight
 
             WindowIconRow {
@@ -52,19 +52,26 @@ TestCase {
     function test_dynamicWidth() {
         pager.dynamicWidth = true;
         windows.append({ IsWindow: true, decoration: "applications-other" });
+        tryCompare(row, "implicitWidth", 18);
         tryCompare(grid, "width", pager.length);
-        for (let i = 0; i < 3; ++i) {
+        const padding = (pager.cellWidth - row.iconSize) / 2;
+        for (let count = 2; count <= 4; ++count) {
             windows.append({ IsWindow: true, decoration: "applications-other" });
-        }
-        tryCompare(grid, "width", 4 * 18 + 6 + pager.spacing + pager.cellWidth);
-        const slots = row.children[0].visibleChildren.filter(item => item.decoration !== undefined);
-        compare(slots.length, 4);
-        for (const slot of slots) {
-            compare(slot.children[0].width, 16);
+            tryCompare(grid, "width", pager.length + (count - 1) * 18);
+            const slots = row.children[0].visibleChildren.filter(item => item.decoration !== undefined);
+            compare(slots.length, count);
+            for (const slot of slots) {
+                compare(slot.children[0].width, 16);
+            }
+            const first = slots[0].children[0];
+            const last = slots[count - 1].children[0];
+            fuzzyCompare(first.mapToItem(row.parent, 0, 0).x, padding, 0.5);
+            fuzzyCompare(row.parent.width - last.mapToItem(row.parent, last.width, 0).x, padding, 0.5);
         }
         pager.dynamicWidth = false;
         tryCompare(grid, "width", pager.length);
         pager.dynamicWidth = true;
+        tryCompare(grid, "width", pager.length + 3 * 18);
         windows.remove(1, 3);
         tryCompare(grid, "width", pager.length);
     }

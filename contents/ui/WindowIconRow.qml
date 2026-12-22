@@ -8,6 +8,7 @@ Item {
     required property var tasks
     required property int iconSize
     readonly property real maxSize: Math.min(height, iconSize > 0 ? iconSize : Kirigami.Units.iconSizes.small)
+    readonly property real slotWidth: maxSize + 2
     implicitWidth: layout.implicitWidth
 
     RowLayout {
@@ -26,7 +27,7 @@ Item {
 
                 visible: model.IsWindow
                 Layout.minimumWidth: 0
-                Layout.preferredWidth: root.maxSize + 2
+                Layout.preferredWidth: root.slotWidth
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
