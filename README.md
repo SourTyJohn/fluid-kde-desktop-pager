@@ -5,8 +5,14 @@ Minimal KDE Plasma 6 pager widget: one cell per virtual desktop, the current des
 ## Features
 
 - Grid layout matching the KDE virtual desktop layout
-- Content per cell is configurable: window icons, desktop number, or desktop name
-- Configurable corner radius and border width
+- Window outlines with active/inactive state, attention highlighting and icons
+- Drag windows between desktops
+- Per-cell content: window outlines/icons, desktop number, desktop name, or no text
+- Mouse-wheel desktop switching with optional wrap-around
+- Tooltip listing windows on each desktop
+- Configurable corner radius, borders, spacing, font size and icon size
+- Optional custom color palette instead of Plasma theme colors
+- Optional limiting of windows to the current screen
 
 ## Requirements
 
@@ -93,7 +99,7 @@ kpackagetool6 --type Plasma/Applet --upgrade .
 
 ## Customizing visuals
 
-Visuals are set in Plasma's applet configuration, for example with plasma-manager:
+Visuals and behavior are set in Plasma's applet configuration, for example with plasma-manager:
 
 ```nix
 programs.plasma.panels = [
@@ -104,7 +110,19 @@ programs.plasma.panels = [
         config.Appearance = {
           cornerRadius = 6;
           borderWidth = 1;
-          display = "icons"; # "icons", "number", or "text"
+          spacing = 2;
+          display = "icons"; # "none", "number", "text", or "icons"
+          showWindowOutlines = true;
+          showWindowIcons = true;
+          useThemeColors = false;
+          currentColor = "#3daee9";
+          backgroundColor = "#1b1e20";
+        };
+        config.Behavior = {
+          wheelNavigation = true;
+          wrapPage = true;
+          showOnlyCurrentScreen = false;
+          currentDesktopSelected = "showDesktop"; # "doNothing" or "showDesktop"
         };
       }
     ];
@@ -112,4 +130,4 @@ programs.plasma.panels = [
 ];
 ```
 
-They can also be changed at runtime: right-click the widget in a panel or desktop and open **Configure Pager… → Appearance**.
+They can also be changed at runtime: right-click the widget in a panel or desktop and open **Configure Pager…**.

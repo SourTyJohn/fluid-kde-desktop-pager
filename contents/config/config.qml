@@ -14,4 +14,9 @@ ConfigModel {
         icon: "preferences-desktop-color"
         source: "config/ConfigAppearance.qml"
     }
+    ConfigCategory {
+        name: i18n("Behavior")
+        icon: "preferences-system-windows"
+        source: "config/ConfigBehavior.qml"
+    }
 }
