@@ -68,8 +68,15 @@ PlasmoidItem {
     readonly property rect sourceGeometry: showOnlyCurrentScreen ? screenGeometry : virtualGeometry
     readonly property real sourceWidth: Math.max(1, sourceGeometry.width)
     readonly property real sourceHeight: Math.max(1, sourceGeometry.height)
-    readonly property real screenAspect: sourceWidth / sourceHeight
-    readonly property real aspectRatio: (layoutColumns / layoutRows) * screenAspect
+    PagerLayout {
+        id: pagerLayout
+        vertical: root.vertical
+        thickness: vertical ? root.width : root.height
+        screenAspect: root.sourceWidth / root.sourceHeight
+        columns: root.layoutColumns
+        rows: root.layoutRows
+        spacing: root.spacing
+    }
 
     readonly property int cornerRadius: Plasmoid.configuration.cornerRadius ?? 3
     readonly property int windowRadius: Plasmoid.configuration.windowRadius ?? 0
@@ -111,10 +118,10 @@ PlasmoidItem {
 
     Layout.fillWidth: vertical
     Layout.fillHeight: !vertical
-    Layout.minimumWidth: vertical ? 1 : Math.floor(height * aspectRatio)
-    Layout.maximumWidth: vertical ? Infinity : Math.floor(height * aspectRatio)
-    Layout.minimumHeight: vertical ? Math.floor(width / aspectRatio) : 1
-    Layout.maximumHeight: vertical ? Math.floor(width / aspectRatio) : Infinity
+    Layout.minimumWidth: vertical ? 1 : pagerLayout.length
+    Layout.maximumWidth: vertical ? Infinity : pagerLayout.length
+    Layout.minimumHeight: vertical ? pagerLayout.length : 1
+    Layout.maximumHeight: vertical ? pagerLayout.length : Infinity
 
     Plasmoid.status: desktopCount > 1 ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.HiddenStatus
 
@@ -247,9 +254,6 @@ PlasmoidItem {
             onWheel: wheel => root.handleWheel(wheel)
         }
 
-        readonly property real cellWidth: Math.max(1, Math.floor((width - root.spacing * (root.layoutColumns - 1)) / root.layoutColumns))
-        readonly property real cellHeight: Math.max(1, Math.floor((height - root.spacing * (root.layoutRows - 1)) / root.layoutRows))
-
         Grid {
             id: grid
             anchors.fill: parent
@@ -268,8 +272,8 @@ PlasmoidItem {
                     readonly property string desktopName: desktopInfo.desktopNames[index] || i18n("Desktop %1", index + 1)
                     readonly property bool isCurrent: desktopId === root.currentDesktopId
 
-                    width: representation.cellWidth
-                    height: representation.cellHeight
+                    width: pagerLayout.cellWidth
+                    height: pagerLayout.cellHeight
                     mainText: desktopName
                     textFormat: Text.RichText
                     active: root.showToolTips
