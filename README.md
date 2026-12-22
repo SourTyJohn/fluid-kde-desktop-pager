@@ -55,7 +55,7 @@ With [plasma-manager](https://github.com/nix-community/plasma-manager), add this
 
 ```nix
 {
-  name = "org.custom.pager";
+  name = "sourtyjohn.pager";
   config.Appearance = {
     display = "icons"; # "icons", "number", "text", or "none"
     cornerRadius = 6;

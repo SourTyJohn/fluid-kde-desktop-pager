@@ -9,7 +9,7 @@
         "Category": "Windows and Tasks",
         "Description": "Switch between virtual desktops",
         "Icon": "virtual-desktops",
-        "Id": "org.custom.pager",
+        "Id": "sourtyjohn.pager",
         "License": "GPL-2.0-or-later",
         "Name": "Pager",
         "Version": "1.1.6"

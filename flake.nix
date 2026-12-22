@@ -18,7 +18,7 @@
 
           installPhase = ''
             runHook preInstall
-            appletDir="$out/share/plasma/plasmoids/org.custom.pager"
+            appletDir="$out/share/plasma/plasmoids/sourtyjohn.pager"
             install -d "$appletDir"
             cp -r metadata.json contents "$appletDir/"
             runHook postInstall
