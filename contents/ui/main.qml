@@ -10,6 +10,8 @@ import QtQuick
 import QtQuick.Layouts
 
 import org.kde.kirigami as Kirigami
+import org.kde.config as KConfig
+import org.kde.kcmutils as KCM
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.workspace.dbus as DBus
@@ -19,8 +21,8 @@ PlasmoidItem {
     id: root
 
     readonly property int desktopCount: desktopInfo.desktopIds.length
-    readonly property int layoutRows: Math.max(1, Math.min(desktopCount, desktopInfo.desktopLayoutRows || 1))
-    readonly property int layoutColumns: Math.max(1, Math.ceil(desktopCount / layoutRows))
+    readonly property int layoutColumns: Math.max(1, Math.ceil(desktopCount / Math.max(1, desktopInfo.desktopLayoutRows)))
+    readonly property int layoutRows: Math.max(1, Math.ceil(desktopCount / layoutColumns))
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
 
     readonly property rect screenGeometry: {
@@ -70,6 +72,9 @@ PlasmoidItem {
     readonly property real aspectRatio: (layoutColumns / layoutRows) * screenAspect
 
     readonly property int cornerRadius: Plasmoid.configuration.cornerRadius ?? 3
+    readonly property int windowRadius: Plasmoid.configuration.windowRadius ?? 0
+    readonly property int desktopOpacity: Plasmoid.configuration.desktopOpacity ?? 100
+    readonly property int currentDesktopOpacity: Plasmoid.configuration.currentDesktopOpacity ?? 100
     readonly property int borderWidth: Plasmoid.configuration.borderWidth ?? 1
     readonly property int spacing: Plasmoid.configuration.spacing ?? 2
     readonly property string display: Plasmoid.configuration.display || "text"
@@ -111,8 +116,30 @@ PlasmoidItem {
     Layout.minimumHeight: vertical ? Math.floor(width / aspectRatio) : 1
     Layout.maximumHeight: vertical ? Math.floor(width / aspectRatio) : Infinity
 
-    preferredRepresentation: compactRepresentation
     Plasmoid.status: desktopCount > 1 ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.HiddenStatus
+
+    readonly property bool canManageDesktops: KConfig.KAuthorized.authorize("kcm_kwin_virtualdesktops")
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: i18n("Add Virtual Desktop")
+            icon.name: "list-add"
+            visible: root.canManageDesktops
+            onTriggered: root.desktopCall("createDesktop", "(us)", [root.desktopCount, ""])
+        },
+        PlasmaCore.Action {
+            text: i18n("Remove Virtual Desktop")
+            icon.name: "list-remove"
+            visible: root.canManageDesktops
+            enabled: root.desktopCount > 1
+            onTriggered: root.desktopCall("removeDesktop", "(s)", [desktopInfo.desktopIds[root.desktopCount - 1]])
+        },
+        PlasmaCore.Action {
+            text: i18n("Configure Virtual Desktops…")
+            visible: root.canManageDesktops
+            onTriggered: KCM.KCMLauncher.openSystemSettings(Qt.platform.pluginName.includes("wayland")
+                ? "kcm_kwin_virtualdesktops" : "kcm_kwin_virtualdesktops_x11")
+        }
+    ]
 
     TaskManager.VirtualDesktopInfo {
         id: desktopInfo
@@ -165,6 +192,17 @@ PlasmoidItem {
         return text;
     }
 
+    function desktopCall(member, signature, args) {
+        DBus.SessionBus.asyncCall({
+            service: kwinDesktops.service,
+            path: kwinDesktops.path,
+            iface: kwinDesktops.iface,
+            member: member,
+            signature: signature,
+            arguments: args,
+        });
+    }
+
     function toggleShowDesktop() {
         DBus.SessionBus.asyncCall({
             service: "org.kde.plasmashell",
@@ -184,43 +222,30 @@ PlasmoidItem {
         kwinDesktops.properties.current = desktopId;
     }
 
+    WheelNavigation {
+        id: navigation
+        onPageRequested: index => root.switchToDesktop(desktopInfo.desktopIds[index])
+    }
+
     function handleWheel(wheel) {
         if (!wheelNavigation || desktopCount === 0) {
+            wheel.accepted = false;
             return;
         }
-
-        const delta = wheel.angleDelta.y || wheel.angleDelta.x;
-        if (delta === 0) {
-            return;
-        }
-
-        const direction = delta > 0 ? -1 : 1;
-        let target = currentIndex + direction;
-
-        if (wrapPage) {
-            target = (target + desktopCount) % desktopCount;
-        } else {
-            target = Math.max(0, Math.min(target, desktopCount - 1));
-        }
-
-        if (target !== currentIndex) {
-            switchToDesktop(desktopInfo.desktopIds[target]);
-        }
+        navigation.scroll(wheel.angleDelta.y || wheel.angleDelta.x, currentIndex, desktopCount, wrapPage);
     }
 
-    function cellAt(point) {
-        const local = grid.mapFromItem(root, point.x, point.y);
-        return grid.childAt(local.x, local.y);
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.NoButton
-        onWheel: wheel => root.handleWheel(wheel)
-    }
-
-    compactRepresentation: Item {
+    Item {
         id: representation
+        anchors.fill: parent
+
+        property Item dragTarget
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.NoButton
+            onWheel: wheel => root.handleWheel(wheel)
+        }
 
         readonly property real cellWidth: Math.max(1, Math.floor((width - root.spacing * (root.layoutColumns - 1)) / root.layoutColumns))
         readonly property real cellHeight: Math.max(1, Math.floor((height - root.spacing * (root.layoutRows - 1)) / root.layoutRows))
@@ -228,7 +253,6 @@ PlasmoidItem {
         Grid {
             id: grid
             anchors.fill: parent
-            rows: root.layoutRows
             columns: root.layoutColumns
             spacing: root.spacing
 
@@ -301,9 +325,23 @@ PlasmoidItem {
                     Rectangle {
                         anchors.fill: parent
                         radius: root.cornerRadius
-                        color: cell.isCurrent ? root.currentColor : root.backgroundColor
+                        color: cell.isCurrent
+                            ? root.withAlpha(root.currentColor, root.currentColor.a * root.currentDesktopOpacity / 100)
+                            : root.withAlpha(root.backgroundColor, root.backgroundColor.a * root.desktopOpacity / 100)
                         border.width: root.borderWidth
-                        border.color: cellMouseArea.containsMouse ? root.hoverBorderColor : root.borderColor
+                        border.color: cellMouseArea.containsMouse || dropArea.containsDrag || representation.dragTarget === cell
+                            ? root.hoverBorderColor : root.borderColor
+                    }
+
+                    DropArea {
+                        id: dropArea
+                        anchors.fill: parent
+
+                        Timer {
+                            interval: 1000
+                            running: dropArea.containsDrag && !cell.isCurrent
+                            onTriggered: root.switchToDesktop(cell.desktopId)
+                        }
                     }
 
                     MouseArea {
@@ -416,6 +454,7 @@ PlasmoidItem {
                                 z: 1 + (stackingOrder || 0)
                                 visible: isWindow && matchesFilters && !minimized && (root.showWindowOutlines || root.showWindowIcons)
                                 opacity: windowMouseArea.pressed ? 0.6 : 1
+                                radius: root.windowRadius
                                 color: root.showWindowOutlines
                                     ? (root.useThemeColors
                                         ? root.withAlpha(Kirigami.Theme.textColor, isActive
@@ -453,7 +492,15 @@ PlasmoidItem {
 
                                     onPressed: mouse => pressPoint = mapToItem(root, mouse.x, mouse.y)
 
+                                    onPositionChanged: mouse => {
+                                        if (pressed) {
+                                            const point = mapToItem(grid, mouse.x, mouse.y);
+                                            representation.dragTarget = grid.childAt(point.x, point.y);
+                                        }
+                                    }
+
                                     onReleased: mouse => {
+                                        representation.dragTarget = null;
                                         const released = mapToItem(root, mouse.x, mouse.y);
                                         const dx = released.x - pressPoint.x;
                                         const dy = released.y - pressPoint.y;
@@ -464,13 +511,14 @@ PlasmoidItem {
                                             return;
                                         }
 
-                                        const target = root.cellAt(released);
-                                        if (target && target.desktopId !== cell.desktopId && !windowRect.model.IsOnAllVirtualDesktops) {
+                                        const point = mapToItem(grid, mouse.x, mouse.y);
+                                        const target = grid.childAt(point.x, point.y);
+                                        if (target?.desktopId && target !== cell && !windowRect.model.IsOnAllVirtualDesktops) {
                                             cellTasks.requestVirtualDesktops(cellTasks.makeModelIndex(windowRect.index), [target.desktopId]);
                                         }
                                     }
 
-                                    onCanceled: pressPoint = Qt.point(0, 0)
+                                    onCanceled: representation.dragTarget = null
                                 }
 
                                 onMinimizedChanged: cell.updateSubTextIfNeeded()
@@ -488,8 +536,9 @@ PlasmoidItem {
                             ? String(cell.index + 1)
                             : (desktopInfo.desktopNames[cell.index] || String(cell.index + 1))
                         color: cell.isCurrent ? root.currentTextColor : root.textColor
-                        font: Kirigami.Theme.smallFont
-                        font.pixelSize: root.fontSize > 0 ? root.fontSize : Kirigami.Theme.smallFont.pixelSize
+                        font: root.fontSize > 0
+                            ? Qt.font({ family: Kirigami.Theme.smallFont.family, pixelSize: root.fontSize })
+                            : Kirigami.Theme.smallFont
                         elide: Text.ElideRight
                         horizontalAlignment: Text.AlignHCenter
                         verticalAlignment: Text.AlignVCenter

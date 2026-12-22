@@ -6,11 +6,13 @@ Minimal KDE Plasma 6 pager widget: one cell per virtual desktop, the current des
 
 - Grid layout matching the KDE virtual desktop layout
 - Window outlines with active/inactive state, attention highlighting and icons
-- Drag windows between desktops
+- Drag window previews between desktops, or hover an external drag over a desktop for one second to switch
+- Add, remove or configure virtual desktops from the context menu
 - Per-cell content: window outlines/icons, desktop number, desktop name, or no text
 - Mouse-wheel desktop switching with optional wrap-around
 - Tooltip listing windows on each desktop
-- Configurable corner radius, borders, spacing, font size and icon size
+- Separate desktop and window corner radii, borders, spacing, font size and icon size
+- Independent background opacity for current and inactive desktops
 - Optional custom color palette instead of Plasma theme colors
 - Optional limiting of windows to the current screen
 

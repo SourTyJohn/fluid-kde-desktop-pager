@@ -16,6 +16,9 @@ KCM.SimpleKCM {
     id: page
 
     property alias cfg_cornerRadius: cornerRadiusSpinBox.value
+    property alias cfg_windowRadius: windowRadiusSpinBox.value
+    property alias cfg_desktopOpacity: desktopOpacitySpinBox.value
+    property alias cfg_currentDesktopOpacity: currentDesktopOpacitySpinBox.value
     property alias cfg_borderWidth: borderWidthSpinBox.value
     property alias cfg_spacing: spacingSpinBox.value
     property alias cfg_display: displayComboBox.currentValue
@@ -71,6 +74,13 @@ KCM.SimpleKCM {
         }
 
         PlasmaComponents3.SpinBox {
+            id: windowRadiusSpinBox
+            Kirigami.FormData.label: i18n("Window corner radius:")
+            from: 0
+            to: 32
+        }
+
+        PlasmaComponents3.SpinBox {
             id: borderWidthSpinBox
             Kirigami.FormData.label: i18n("Border width:")
             from: 0
@@ -109,22 +119,31 @@ KCM.SimpleKCM {
             valueFromText: function(text) { return parseInt(text) || 0; }
         }
 
-        PlasmaComponents3.SpinBox {
-            id: windowOpacitySpinBox
-            Kirigami.FormData.label: i18n("Window opacity:")
+        component OpacitySpinBox: PlasmaComponents3.SpinBox {
             from: 0
             to: 100
             textFromValue: function(value) { return i18n("%1%", value); }
             valueFromText: function(text) { return parseInt(text) || 0; }
         }
 
-        PlasmaComponents3.SpinBox {
+        OpacitySpinBox {
+            id: desktopOpacitySpinBox
+            Kirigami.FormData.label: i18n("Desktop background opacity:")
+        }
+
+        OpacitySpinBox {
+            id: currentDesktopOpacitySpinBox
+            Kirigami.FormData.label: i18n("Current desktop background opacity:")
+        }
+
+        OpacitySpinBox {
+            id: windowOpacitySpinBox
+            Kirigami.FormData.label: i18n("Window opacity:")
+        }
+
+        OpacitySpinBox {
             id: activeWindowOpacitySpinBox
             Kirigami.FormData.label: i18n("Active window opacity:")
-            from: 0
-            to: 100
-            textFromValue: function(value) { return i18n("%1%", value); }
-            valueFromText: function(text) { return parseInt(text) || 0; }
         }
 
         PlasmaComponents3.CheckBox {

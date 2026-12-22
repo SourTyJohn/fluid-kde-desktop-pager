@@ -7,6 +7,9 @@
 
   <group name="Appearance">
     <entry name="cornerRadius" type="Int"><default>3</default></entry>
+    <entry name="windowRadius" type="Int"><default>0</default></entry>
+    <entry name="desktopOpacity" type="Int"><default>100</default></entry>
+    <entry name="currentDesktopOpacity" type="Int"><default>100</default></entry>
     <entry name="borderWidth" type="Int"><default>1</default></entry>
     <entry name="spacing" type="Int"><default>2</default></entry>
     <entry name="display" type="String"><default>text</default></entry>
