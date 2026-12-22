@@ -22,6 +22,22 @@ Tested on NixOS with flake configuration: https://github.com/SourTyJohn/nixos-co
 
 ## Installation
 
+### Kubuntu, Debian, Fedora KDE, Arch Linux, Manjaro, and openSUSE
+
+These distributions use the same installation steps when running **KDE Plasma 6**. No compilation or `sudo` is needed.
+
+1. Download `fluid-kde-desktop-pager.plasmoid` from the [latest release](https://github.com/SourTyJohn/kde-pager/releases/latest) under **Assets**. Leave it packaged.
+2. Right-click the desktop and choose **Add Widgets…**.
+3. Open **Get New Widgets… → Install Widget From Local File…** and select the downloaded `.plasmoid` file.
+
+**Terminal alternative:** Open a terminal in the folder containing the download and run:
+
+```sh
+kpackagetool6 --type Plasma/Applet --install ./fluid-kde-desktop-pager.plasmoid
+```
+
+To update an existing installation, download the new release and replace `--install` with `--upgrade`.
+
 ### NixOS or Home Manager
 
 Add the pager to your flake inputs:
@@ -32,7 +48,7 @@ inputs.pager.url = "github:SourTyJohn/fluid-kde-desktop-pager";
 
 Add `inputs.pager.nixosModules.default` (NixOS) or `inputs.pager.homeManagerModules.default` (Home Manager) to your `modules` list. Set `programs.plasmaPager.enable = true;` in the corresponding configuration and apply it.
 
-### Manual installation
+### Install from source
 
 From the repository root:
 
@@ -42,7 +58,9 @@ kpackagetool6 --type Plasma/Applet --install .
 kpackagetool6 --type Plasma/Applet --upgrade .
 ```
 
-After either installation, log out and back in, then select **Add Widgets → Pager**. The pager appears when you have at least two virtual desktops.
+### Add the pager to your panel
+
+Open **Add Widgets…**, search for **Pager**, and drag it onto your panel. If it isn't listed, log out and back in. The pager appears when you have at least two virtual desktops. You can add desktops in **System Settings → Window Management → Virtual Desktops**.
 
 ## Customization
 
