@@ -78,7 +78,7 @@ PlasmoidItem {
     readonly property int borderWidth: Plasmoid.configuration.borderWidth ?? 1
     readonly property int spacing: Plasmoid.configuration.spacing ?? 2
     readonly property string display: Plasmoid.configuration.display || "text"
-    readonly property bool showWindowOutlines: Plasmoid.configuration.showWindowOutlines ?? true
+    readonly property bool showWindowOutlines: Plasmoid.configuration.showWindowOutlines ?? false
     readonly property bool showWindowIcons: Plasmoid.configuration.showWindowIcons ?? false
     readonly property bool iconsInWindows: showWindowIcons || (display === "icons" && showWindowOutlines)
     readonly property int fontSize: Plasmoid.configuration.fontSize ?? 0
@@ -452,7 +452,8 @@ PlasmoidItem {
                                 width: matchesFilters ? Math.max(1, Math.round(geometry.width * clipRect.width / root.sourceWidth)) : 0
                                 height: matchesFilters ? Math.max(1, Math.round(geometry.height * clipRect.height / root.sourceHeight)) : 0
                                 z: 1 + (stackingOrder || 0)
-                                visible: isWindow && matchesFilters && !minimized && (root.showWindowOutlines || root.showWindowIcons)
+                                visible: isWindow && matchesFilters && !minimized
+                                    && (root.showWindowOutlines || (root.showWindowIcons && root.display !== "icons"))
                                 opacity: windowMouseArea.pressed ? 0.6 : 1
                                 radius: root.windowRadius
                                 color: root.showWindowOutlines
@@ -544,27 +545,13 @@ PlasmoidItem {
                         verticalAlignment: Text.AlignVCenter
                     }
 
-                    Flow {
+                    WindowIconRow {
                         anchors.fill: parent
                         anchors.margins: 2 + root.borderWidth
                         z: 2
-                        spacing: 2
                         visible: root.display === "icons" && !root.showWindowOutlines
-
-                        Repeater {
-                            model: cellTasks
-
-                            Kirigami.Icon {
-                                required property var model
-                                required property var decoration
-
-                                readonly property int iconSize: Math.max(8, Math.min(Kirigami.Units.iconSizes.small, cell.height - 4 - 2 * root.borderWidth, cell.width - 4 - 2 * root.borderWidth))
-                                visible: model.IsWindow
-                                width: model.IsWindow ? iconSize : 0
-                                height: width
-                                source: decoration
-                            }
-                        }
+                        tasks: visible ? cellTasks : null
+                        iconSize: root.iconSize
                     }
                 }
             }
