@@ -22,6 +22,7 @@ KCM.SimpleKCM {
     property alias cfg_spacing: spacingSpinBox.value
     property alias cfg_display: displayComboBox.currentValue
     property alias cfg_dimEmptyDesktops: dimEmptyDesktops.checked
+    property alias cfg_dynamicWidth: dynamicWidth.checked
     property alias cfg_showWindowIcons: showWindowIcons.checked
     property alias cfg_fontSize: fontSizeSpinBox.value
     property alias cfg_iconSize: iconSizeSpinBox.value
@@ -45,6 +46,11 @@ KCM.SimpleKCM {
                 { value: "text", text: i18n("Desktop name") },
                 { value: "icons", text: i18n("Application icons") }
             ]
+        }
+
+        PlasmaComponents3.CheckBox {
+            id: dynamicWidth
+            text: i18n("Dynamic width")
         }
 
         PlasmaComponents3.CheckBox {

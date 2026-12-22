@@ -8,8 +8,10 @@ Item {
     required property var tasks
     required property int iconSize
     readonly property real maxSize: Math.min(height, iconSize > 0 ? iconSize : Kirigami.Units.iconSizes.small)
+    implicitWidth: layout.implicitWidth
 
     RowLayout {
+        id: layout
         anchors.centerIn: parent
         width: Math.min(parent.width, implicitWidth)
         height: parent.height

@@ -42,7 +42,10 @@ After either installation, log out and back in, then select **Add Widgets → Pa
 
 ## Customization
 
-Right-click the widget and select **Configure Pager…** to adjust colors, spacing, corner radius, icons, and scroll behavior. Enable **Dim empty desktops** to fade unoccupied desktops without dimming the current one.
+Right-click the widget and select **Configure Pager…** to adjust colors, spacing, corner radius, icons, and scroll behavior.
+
+- **Dynamic width** lets desktop previews grow on horizontal panels to fit labels or a single row of full-size icons.
+- **Dim empty desktops** fades unoccupied desktops without dimming the current one.
 
 With [plasma-manager](https://github.com/nix-community/plasma-manager), add this entry to your panel's `widgets` list:
 
@@ -54,6 +57,7 @@ With [plasma-manager](https://github.com/nix-community/plasma-manager), add this
     cornerRadius = 6;
     spacing = 3;
     dimEmptyDesktops = true;
+    dynamicWidth = true;
   };
   config.Behavior.wrapPage = true;
 }

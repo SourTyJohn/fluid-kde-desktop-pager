@@ -3,7 +3,7 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "SourTyJohn"
+                "Name": "SourTyJohn (GPT 6.3 Astra :) )"
             }
         ],
         "Category": "Windows and Tasks",
@@ -12,7 +12,7 @@
         "Id": "org.custom.pager",
         "License": "GPL-2.0-or-later",
         "Name": "Pager",
-        "Version": "1.0.0"
+        "Version": "1.1.6"
     },
     "X-Plasma-API-Minimum-Version": "6.0",
     "X-Plasma-Provides": [

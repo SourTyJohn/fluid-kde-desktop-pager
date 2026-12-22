@@ -76,6 +76,7 @@ PlasmoidItem {
         columns: root.layoutColumns
         rows: root.layoutRows
         spacing: root.spacing
+        dynamicWidth: Plasmoid.configuration.dynamicWidth ?? false
     }
 
     readonly property int cornerRadius: Plasmoid.configuration.cornerRadius ?? 3
@@ -110,8 +111,9 @@ PlasmoidItem {
 
     Layout.fillWidth: vertical
     Layout.fillHeight: !vertical
-    Layout.minimumWidth: vertical ? 1 : pagerLayout.length
-    Layout.maximumWidth: vertical ? Infinity : pagerLayout.length
+    readonly property int panelWidth: pagerLayout.dynamicWidth ? Math.max(pagerLayout.length, grid.implicitWidth) : pagerLayout.length
+    Layout.minimumWidth: vertical ? 1 : panelWidth
+    Layout.maximumWidth: vertical ? Infinity : panelWidth
     Layout.minimumHeight: vertical ? pagerLayout.length : 1
     Layout.maximumHeight: vertical ? pagerLayout.length : Infinity
 
@@ -264,7 +266,9 @@ PlasmoidItem {
                     readonly property string desktopName: desktopInfo.desktopNames[index] || i18n("Desktop %1", index + 1)
                     readonly property bool isCurrent: desktopId === root.currentDesktopId
 
-                    width: pagerLayout.cellWidth
+                    readonly property int contentMargin: 2 + root.borderWidth
+                    width: pagerLayout.widthForContent(iconRow.visible ? iconRow.implicitWidth
+                        : desktopLabel.visible ? desktopLabel.implicitWidth : 0, contentMargin)
                     height: pagerLayout.cellHeight
                     opacity: windowRepeater.dimmed ? 0.5 : 1
                     mainText: desktopName
@@ -506,8 +510,9 @@ PlasmoidItem {
                     }
 
                     Text {
+                        id: desktopLabel
                         anchors.fill: parent
-                        anchors.margins: 2 + root.borderWidth
+                        anchors.margins: cell.contentMargin
                         z: 2
                         visible: root.display === "number" || root.display === "text"
                         text: root.display === "number"
@@ -523,8 +528,9 @@ PlasmoidItem {
                     }
 
                     WindowIconRow {
+                        id: iconRow
                         anchors.fill: parent
-                        anchors.margins: 2 + root.borderWidth
+                        anchors.margins: cell.contentMargin
                         z: 2
                         visible: root.display === "icons"
                         tasks: visible ? cellTasks : null
