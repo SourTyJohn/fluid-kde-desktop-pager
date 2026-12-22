@@ -1,6 +1,10 @@
 # Pager
 
-A customizable virtual desktop switcher for KDE Plasma 6 and KWin. Click a desktop or scroll over the pager to switch.
+A hightly customizable virtual desktop switcher for KDE Plasma 6 and KWin. Click a desktop or scroll over the pager to switch.
+
+Tested on NixOS with flake configuration: https://github.com/SourTyJohn/nixos-config
+
+![KDE Plasma pager with desktop previews widened to fit application icons](screenshots/pager_icons_widen.png)
 
 ## Features
 
