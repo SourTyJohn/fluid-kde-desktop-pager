@@ -1,97 +1,36 @@
 # Pager
 
-Minimal KDE Plasma 6 pager widget: one cell per virtual desktop, the current desktop is highlighted and clicking a cell switches to it.
+A customizable virtual desktop switcher for KDE Plasma 6 and KWin. Click a desktop or scroll over the pager to switch.
 
 ## Features
 
 - Grid layout matching the KDE virtual desktop layout
-- Window outlines with active/inactive state, attention highlighting and icons
-- Drag window previews between desktops, or hover an external drag over a desktop for one second to switch
+- Optionally dim empty desktops, except the current one. Minimized windows count as open.
+- Drag positioned window icons between desktops, or hover an external drag over a desktop for one second to switch
 - Add, remove or configure virtual desktops from the context menu
-- Per-cell content: window outlines/icons, desktop number, desktop name, or no text
+- Per-cell content: application icons, desktop number, desktop name, or no text
 - Mouse-wheel desktop switching with optional wrap-around
 - Tooltip listing windows on each desktop
-- Separate desktop and window corner radii, borders, spacing, font size and icon size
+- Desktop corner radius, borders, spacing, font size and icon size
 - Independent background opacity for current and inactive desktops
 - Optional custom color palette instead of Plasma theme colors
 - Optional limiting of windows to the current screen
 
-## Requirements
-
-- KDE Plasma 6 (widget API 6.0 or newer)
-- NixOS or Home Manager for the declarative installation (x86_64-linux, aarch64-linux)
-- KWin (the default Plasma compositor) for switching desktops
-
 ## Installation
 
-### NixOS
+### NixOS or Home Manager
 
-Add the project as a flake input and import `nixosModules.default`:
-
-```nix
-{
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    pager = {
-      url = "path:/path/to/pager"; # or git+file:///path/to/pager
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-
-  outputs = { nixpkgs, pager, ... }: {
-    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      modules = [
-        pager.nixosModules.default
-        ({ ... }: {
-          programs.plasmaPager.enable = true;
-        })
-        ./configuration.nix
-      ];
-    };
-  };
-}
-```
-
-`nixos-rebuild switch` and re-login, then add the **Pager** widget from Plasma's *Add Widgets* dialog.
-
-### Home Manager
+Add the pager to your flake inputs:
 
 ```nix
-{
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    home-manager.url = "github:nix-community/home-manager";
-    pager = {
-      url = "path:/path/to/pager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
-
-  outputs = { nixpkgs, home-manager, pager, ... }: {
-    homeConfigurations."user@host" = home-manager.lib.homeManagerConfiguration {
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      modules = [
-        pager.homeManagerModules.default
-        ({ ... }: {
-          programs.plasmaPager.enable = true;
-        })
-        ./home.nix
-      ];
-    };
-  };
-}
+inputs.pager.url = "github:SourTyJohn/fluid-kde-desktop-pager";
 ```
 
-Run `home-manager switch` and re-login (or restart `plasmashell`), then add the **Pager** widget from Plasma's *Add Widgets* dialog.
+Add `inputs.pager.nixosModules.default` (NixOS) or `inputs.pager.homeManagerModules.default` (Home Manager) to your `modules` list. Set `programs.plasmaPager.enable = true;` in the corresponding configuration and apply it.
 
-### Options
+### Manual installation
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `programs.plasmaPager.enable` | bool | `false` | Install the widget |
-
-### Manual installation (outside Nix)
+From the repository root:
 
 ```sh
 kpackagetool6 --type Plasma/Applet --install .
@@ -99,37 +38,29 @@ kpackagetool6 --type Plasma/Applet --install .
 kpackagetool6 --type Plasma/Applet --upgrade .
 ```
 
-## Customizing visuals
+After either installation, log out and back in, then select **Add Widgets → Pager**. The pager appears when you have at least two virtual desktops.
 
-Visuals and behavior are set in Plasma's applet configuration, for example with plasma-manager:
+## Customization
+
+Right-click the widget and select **Configure Pager…** to adjust colors, spacing, corner radius, icons, and scroll behavior. Enable **Dim empty desktops** to fade unoccupied desktops without dimming the current one.
+
+With [plasma-manager](https://github.com/nix-community/plasma-manager), add this entry to your panel's `widgets` list:
 
 ```nix
-programs.plasma.panels = [
-  {
-    widgets = [
-      {
-        name = "org.custom.pager";
-        config.Appearance = {
-          cornerRadius = 6;
-          borderWidth = 1;
-          spacing = 2;
-          display = "icons"; # "none", "number", "text", or "icons"
-          showWindowOutlines = false;
-          showWindowIcons = true;
-          useThemeColors = false;
-          currentColor = "#3daee9";
-          backgroundColor = "#1b1e20";
-        };
-        config.Behavior = {
-          wheelNavigation = true;
-          wrapPage = true;
-          showOnlyCurrentScreen = false;
-          currentDesktopSelected = "showDesktop"; # "doNothing" or "showDesktop"
-        };
-      }
-    ];
-  }
-];
+{
+  name = "org.custom.pager";
+  config.Appearance = {
+    display = "icons"; # "icons", "number", "text", or "none"
+    cornerRadius = 6;
+    spacing = 3;
+    dimEmptyDesktops = true;
+  };
+  config.Behavior.wrapPage = true;
+}
 ```
 
-They can also be changed at runtime: right-click the widget in a panel or desktop and open **Configure Pager…**.
+See [all settings and defaults](contents/config/main.xml).
+
+## Based on KDE Plasma's Pager
+
+This widget is based on [KDE Plasma's default Pager](https://invent.kde.org/plasma/plasma-desktop/-/tree/master/applets/pager). Its [QML implementation](https://invent.kde.org/plasma/plasma-desktop/-/blob/master/applets/pager/qml/main.qml) provided the basis for the desktop grid, scrolling, and drag behavior.

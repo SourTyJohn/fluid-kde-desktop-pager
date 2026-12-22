@@ -79,20 +79,15 @@ PlasmoidItem {
     }
 
     readonly property int cornerRadius: Plasmoid.configuration.cornerRadius ?? 3
-    readonly property int windowRadius: Plasmoid.configuration.windowRadius ?? 0
     readonly property int desktopOpacity: Plasmoid.configuration.desktopOpacity ?? 100
     readonly property int currentDesktopOpacity: Plasmoid.configuration.currentDesktopOpacity ?? 100
     readonly property int borderWidth: Plasmoid.configuration.borderWidth ?? 1
     readonly property int spacing: Plasmoid.configuration.spacing ?? 2
     readonly property string display: Plasmoid.configuration.display || "text"
-    readonly property bool showWindowOutlines: Plasmoid.configuration.showWindowOutlines ?? false
+    readonly property bool dimEmptyDesktops: Plasmoid.configuration.dimEmptyDesktops ?? false
     readonly property bool showWindowIcons: Plasmoid.configuration.showWindowIcons ?? false
-    readonly property bool iconsInWindows: showWindowIcons || (display === "icons" && showWindowOutlines)
     readonly property int fontSize: Plasmoid.configuration.fontSize ?? 0
     readonly property int iconSize: Plasmoid.configuration.iconSize ?? 0
-    readonly property int windowBorderWidth: Plasmoid.configuration.windowBorderWidth ?? 1
-    readonly property int windowOpacity: Plasmoid.configuration.windowOpacity ?? 25
-    readonly property int activeWindowOpacity: Plasmoid.configuration.activeWindowOpacity ?? 55
     readonly property bool useThemeColors: Plasmoid.configuration.useThemeColors ?? true
 
     readonly property color backgroundColor: useThemeColors ? Kirigami.Theme.backgroundColor : (Plasmoid.configuration.backgroundColor ?? "#1b1e20")
@@ -101,9 +96,6 @@ PlasmoidItem {
     readonly property color currentTextColor: useThemeColors ? Kirigami.Theme.highlightedTextColor : (Plasmoid.configuration.currentTextColor ?? "#1b1e20")
     readonly property color borderColor: useThemeColors ? Kirigami.Theme.disabledTextColor : (Plasmoid.configuration.borderColor ?? "#7f8c8d")
     readonly property color hoverBorderColor: useThemeColors ? Kirigami.Theme.highlightColor : (Plasmoid.configuration.hoverBorderColor ?? "#3daee9")
-    readonly property color windowColor: useThemeColors ? Kirigami.Theme.textColor : (Plasmoid.configuration.windowColor ?? "#eff0f1")
-    readonly property color activeWindowColor: useThemeColors ? Kirigami.Theme.textColor : (Plasmoid.configuration.activeWindowColor ?? "#ffffff")
-    readonly property color windowBorderColor: useThemeColors ? Kirigami.Theme.textColor : (Plasmoid.configuration.windowBorderColor ?? "#eff0f1")
 
     readonly property bool wheelNavigation: Plasmoid.configuration.wheelNavigation ?? true
     readonly property bool wrapPage: Plasmoid.configuration.wrapPage ?? false
@@ -274,6 +266,7 @@ PlasmoidItem {
 
                     width: pagerLayout.cellWidth
                     height: pagerLayout.cellHeight
+                    opacity: windowRepeater.dimmed ? 0.5 : 1
                     mainText: desktopName
                     textFormat: Text.RichText
                     active: root.showToolTips
@@ -289,7 +282,7 @@ PlasmoidItem {
 
                         for (let i = 0; i < windowRepeater.count; ++i) {
                             const window = windowRepeater.itemAt(i);
-                            if (window && window.isWindow && window.matchesFilters) {
+                            if (window?.matchesFilters) {
                                 if (window.minimized) {
                                     minimizedWindows.push(window.display);
                                 } else {
@@ -395,13 +388,15 @@ PlasmoidItem {
                         anchors.margins: root.borderWidth + 1
                         clip: true
 
-                        Repeater {
+                        DesktopWindows {
                             id: windowRepeater
                             model: cellTasks
+                            current: cell.isCurrent
+                            dimEmptyDesktops: root.dimEmptyDesktops
 
                             onCountChanged: cell.updateSubTextIfNeeded()
 
-                            delegate: Rectangle {
+                            delegate: Item {
                                 id: windowRect
 
                                 required property string display
@@ -410,12 +405,9 @@ PlasmoidItem {
                                 required property int index
 
                                 // These can't be required due to their role names
-                                readonly property bool isWindow: model.IsWindow
                                 readonly property rect geometry: model.Geometry
                                 readonly property bool minimized: model.IsMinimized
-                                readonly property bool isActive: model.IsActive
                                 readonly property int stackingOrder: model.StackingOrder
-                                readonly property bool demandsAttention: model.IsDemandingAttention
                                 readonly property bool matchesDesktop: {
                                     if (model.IsOnAllVirtualDesktops) {
                                         return true;
@@ -441,10 +433,10 @@ PlasmoidItem {
                                     return geometry.x === screen.x && geometry.y === screen.y
                                         && geometry.width === screen.width && geometry.height === screen.height;
                                 }
-                                readonly property bool matchesFilters: matchesDesktop && matchesActivity && matchesScreen
+                                readonly property bool matchesFilters: model.IsWindow && matchesDesktop && matchesActivity && matchesScreen
                                 readonly property int effectiveIconSize: {
                                     const configured = root.iconSize;
-                                    const available = Math.max(0, Math.min(width, height) - 2 * (root.windowBorderWidth + 1));
+                                    const available = Math.max(0, Math.min(width, height) - 2);
                                     if (configured > 0) {
                                         return Math.min(configured, available);
                                     }
@@ -456,30 +448,11 @@ PlasmoidItem {
                                 width: matchesFilters ? Math.max(1, Math.round(geometry.width * clipRect.width / root.sourceWidth)) : 0
                                 height: matchesFilters ? Math.max(1, Math.round(geometry.height * clipRect.height / root.sourceHeight)) : 0
                                 z: 1 + (stackingOrder || 0)
-                                visible: isWindow && matchesFilters && !minimized
-                                    && (root.showWindowOutlines || (root.showWindowIcons && root.display !== "icons"))
+                                visible: matchesFilters && !minimized && root.showWindowIcons && root.display !== "icons"
                                 opacity: windowMouseArea.pressed ? 0.6 : 1
-                                radius: root.windowRadius
-                                color: root.showWindowOutlines
-                                    ? (root.useThemeColors
-                                        ? root.withAlpha(Kirigami.Theme.textColor, isActive
-                                            ? (cell.isCurrent ? 0.6 : 0.5)
-                                            : (cell.isCurrent ? 0.35 : 0.17))
-                                        : root.withAlpha(isActive ? root.activeWindowColor : root.windowColor,
-                                            (isActive ? root.activeWindowOpacity : root.windowOpacity) / 100))
-                                    : "transparent"
-                                border.width: root.showWindowOutlines
-                                    ? (demandsAttention ? 2 : root.windowBorderWidth)
-                                    : 0
-                                border.color: demandsAttention
-                                    ? Kirigami.Theme.neutralTextColor
-                                    : (root.useThemeColors
-                                        ? (isActive ? Kirigami.Theme.textColor : root.withAlpha(Kirigami.Theme.textColor, 0.5))
-                                        : root.windowBorderColor)
 
                                 Kirigami.Icon {
                                     anchors.centerIn: parent
-                                    visible: root.iconsInWindows
                                     width: windowRect.effectiveIconSize
                                     height: width
                                     source: windowRect.decoration
@@ -553,7 +526,7 @@ PlasmoidItem {
                         anchors.fill: parent
                         anchors.margins: 2 + root.borderWidth
                         z: 2
-                        visible: root.display === "icons" && !root.showWindowOutlines
+                        visible: root.display === "icons"
                         tasks: visible ? cellTasks : null
                         iconSize: root.iconSize
                     }

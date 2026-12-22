@@ -16,19 +16,15 @@ KCM.SimpleKCM {
     id: page
 
     property alias cfg_cornerRadius: cornerRadiusSpinBox.value
-    property alias cfg_windowRadius: windowRadiusSpinBox.value
     property alias cfg_desktopOpacity: desktopOpacitySpinBox.value
     property alias cfg_currentDesktopOpacity: currentDesktopOpacitySpinBox.value
     property alias cfg_borderWidth: borderWidthSpinBox.value
     property alias cfg_spacing: spacingSpinBox.value
     property alias cfg_display: displayComboBox.currentValue
-    property alias cfg_showWindowOutlines: showWindowOutlines.checked
+    property alias cfg_dimEmptyDesktops: dimEmptyDesktops.checked
     property alias cfg_showWindowIcons: showWindowIcons.checked
     property alias cfg_fontSize: fontSizeSpinBox.value
     property alias cfg_iconSize: iconSizeSpinBox.value
-    property alias cfg_windowBorderWidth: windowBorderWidthSpinBox.value
-    property alias cfg_windowOpacity: windowOpacitySpinBox.value
-    property alias cfg_activeWindowOpacity: activeWindowOpacitySpinBox.value
     property alias cfg_useThemeColors: useThemeColors.checked
     property alias cfg_backgroundColor: backgroundColorButton.color
     property alias cfg_currentColor: currentColorButton.color
@@ -36,9 +32,6 @@ KCM.SimpleKCM {
     property alias cfg_currentTextColor: currentTextColorButton.color
     property alias cfg_borderColor: borderColorButton.color
     property alias cfg_hoverBorderColor: hoverBorderColorButton.color
-    property alias cfg_windowColor: windowColorButton.color
-    property alias cfg_activeWindowColor: activeWindowColorButton.color
-    property alias cfg_windowBorderColor: windowBorderColorButton.color
 
     Kirigami.FormLayout {
         PlasmaComponents3.ComboBox {
@@ -55,27 +48,20 @@ KCM.SimpleKCM {
         }
 
         PlasmaComponents3.CheckBox {
-            id: showWindowOutlines
-            Kirigami.FormData.label: i18n("Window outlines:")
-            text: i18n("Show window outlines")
+            id: dimEmptyDesktops
+            text: i18n("Dim empty desktops except the current desktop")
         }
 
         PlasmaComponents3.CheckBox {
             id: showWindowIcons
             Kirigami.FormData.label: ""
-            text: i18n("Show application icons inside windows")
+            text: i18n("Show application icons at window positions")
+            enabled: displayComboBox.currentValue !== "icons"
         }
 
         PlasmaComponents3.SpinBox {
             id: cornerRadiusSpinBox
             Kirigami.FormData.label: i18n("Corner radius:")
-            from: 0
-            to: 32
-        }
-
-        PlasmaComponents3.SpinBox {
-            id: windowRadiusSpinBox
-            Kirigami.FormData.label: i18n("Window corner radius:")
             from: 0
             to: 32
         }
@@ -92,13 +78,6 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Spacing:")
             from: 0
             to: 32
-        }
-
-        PlasmaComponents3.SpinBox {
-            id: windowBorderWidthSpinBox
-            Kirigami.FormData.label: i18n("Window border width:")
-            from: 0
-            to: 10
         }
 
         PlasmaComponents3.SpinBox {
@@ -134,16 +113,6 @@ KCM.SimpleKCM {
         OpacitySpinBox {
             id: currentDesktopOpacitySpinBox
             Kirigami.FormData.label: i18n("Current desktop background opacity:")
-        }
-
-        OpacitySpinBox {
-            id: windowOpacitySpinBox
-            Kirigami.FormData.label: i18n("Window opacity:")
-        }
-
-        OpacitySpinBox {
-            id: activeWindowOpacitySpinBox
-            Kirigami.FormData.label: i18n("Active window opacity:")
         }
 
         PlasmaComponents3.CheckBox {
@@ -188,22 +157,5 @@ KCM.SimpleKCM {
             Kirigami.FormData.label: i18n("Hover border:")
         }
 
-        KQuickControls.ColorButton {
-            id: windowColorButton
-            enabled: !useThemeColors.checked
-            Kirigami.FormData.label: i18n("Window:")
-        }
-
-        KQuickControls.ColorButton {
-            id: activeWindowColorButton
-            enabled: !useThemeColors.checked
-            Kirigami.FormData.label: i18n("Active window:")
-        }
-
-        KQuickControls.ColorButton {
-            id: windowBorderColorButton
-            enabled: !useThemeColors.checked
-            Kirigami.FormData.label: i18n("Window border:")
-        }
     }
 }
